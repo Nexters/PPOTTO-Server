@@ -42,7 +42,7 @@ class BoardCommandService(
         if (count >= Board.MAX_COUNT) {
             throw InvalidInputException(BoardErrorCode.COUNT_LIMIT_EXCEEDED)
         }
-        return boardRepository.save(userId, name ?: Board.defaultName(count + 1))
+        return boardRepository.save(userId, name ?: Board.DEFAULT_NAME)
     }
 
     fun rename(
