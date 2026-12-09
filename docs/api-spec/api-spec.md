@@ -1493,7 +1493,7 @@ v1은 보드 선택 드롭다운용으로 내가 만든 보드의 `id`, `name` �
     },
     {
       "id": "01983f2a-4d5e-7f6a-b7c8-9d0e1f2a3b4c",
-      "name": "Board 1",
+      "name": "새 보드",
       "kind": "PERSONAL",
       "role": "OWNER",
       "stickerCount": 0,

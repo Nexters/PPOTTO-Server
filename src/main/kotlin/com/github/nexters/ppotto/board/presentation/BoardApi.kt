@@ -28,7 +28,7 @@ interface BoardApi {
     @Operation(
         operationId = "create",
         summary = "보드 생성",
-        description = "새 보드를 만들며 이름을 생략하면 순서에 맞는 기본 이름을 사용함. 사용자당 최대 100개",
+        description = "새 보드를 만들며 이름을 생략하면 '새 보드'로 생성함. 사용자당 최대 100개",
         requestBody =
             OpenApiRequestBody(
                 content = [

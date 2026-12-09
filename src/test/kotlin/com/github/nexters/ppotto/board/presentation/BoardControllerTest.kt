@@ -52,7 +52,7 @@ class BoardControllerTest(
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"),
                 ).andExpect(status().isOk)
-                .andExpect(jsonPath("$.data.name").value(Board.defaultName(1)))
+                .andExpect(jsonPath("$.data.name").value("새 보드"))
             val created = boardRepository.findByUserId(user.id).single()
 
             When("보드 목록을 조회하면") {

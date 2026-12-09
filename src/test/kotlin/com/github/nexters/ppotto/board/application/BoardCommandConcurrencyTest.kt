@@ -26,9 +26,7 @@ class BoardCommandConcurrencyTest(
 ) : IntegrationTest({
         Given("활성 보드가 99개인 사용자가") {
             val user = userRepository.saveTestUser()
-            repeat(Board.MAX_COUNT - 1) {
-                boardRepository.save(user.id, Board.defaultName(it + 1))
-            }
+            repeat(Board.MAX_COUNT - 1) { boardRepository.save(user.id) }
 
             When("기본 보드와 이름 있는 보드를 동시에 여러 개 생성하면") {
                 val results =

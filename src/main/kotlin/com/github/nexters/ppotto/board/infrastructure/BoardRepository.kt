@@ -15,7 +15,7 @@ class BoardRepository(
 ) {
     fun save(
         userId: UserId,
-        name: String = Board.defaultName(1),
+        name: String = Board.DEFAULT_NAME,
     ): Board =
         dslContext
             .insertInto(BOARDS, BOARDS.USER_ID, BOARDS.NAME)

@@ -16,6 +16,6 @@ data class Board(
         const val MAX_NAME_LENGTH = 10
         const val MAX_PARTICIPANT_COUNT = 8
 
-        fun defaultName(sequence: Int): String = "Board $sequence"
+        const val DEFAULT_NAME = "새 보드"
     }
 }

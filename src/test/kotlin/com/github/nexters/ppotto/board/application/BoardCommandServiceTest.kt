@@ -83,16 +83,30 @@ class BoardCommandServiceTest(
             When("기본 보드를 생성하면") {
                 val board = boardCommandService.createDefault(user.id)
 
-                Then("Board 1 이름으로 저장된다") {
-                    board.name shouldBe "Board 1"
-                    boardRepository.findOwnedById(board.id, user.id)?.name shouldBe "Board 1"
+                Then("새 보드 이름으로 저장된다") {
+                    board.name shouldBe "새 보드"
+                    boardRepository.findOwnedById(board.id, user.id)?.name shouldBe "새 보드"
+                }
+            }
+        }
+
+        Given("이미 보드가 있는 사용자가") {
+            val user = userRepository.saveTestUser()
+            boardRepository.save(user.id)
+
+            When("이름 없이 보드를 추가하면") {
+                val board = boardCommandService.create(user.id, null)
+
+                Then("번호 없이 새 보드 이름으로 저장된다") {
+                    board.name shouldBe "새 보드"
+                    boardRepository.findOwnedById(board.id, user.id)?.name shouldBe "새 보드"
                 }
             }
         }
 
         Given("활성 보드가 100개인 사용자가") {
             val user = userRepository.saveTestUser()
-            repeat(Board.MAX_COUNT) { boardRepository.save(user.id, Board.defaultName(it + 1)) }
+            repeat(Board.MAX_COUNT) { boardRepository.save(user.id) }
 
             When("보드를 하나 더 생성하면") {
                 Then("BOARD-003 오류가 발생한다") {

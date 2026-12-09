@@ -12,7 +12,7 @@ const val BOARD_NAME_PATTERN = "(?s).*\\S.*"
 data class CreateBoardRequest(
     @field:Size(min = 1, max = Board.MAX_NAME_LENGTH)
     @field:Pattern(regexp = BOARD_NAME_PATTERN)
-    @field:Schema(description = "보드 이름. 공백만으로는 만들 수 없고 최대 10자. 생략하면 기본 이름을 생성함", example = "여름 휴가")
+    @field:Schema(description = "보드 이름. 공백만으로는 만들 수 없고 최대 10자. 생략하면 '새 보드'로 생성함", example = "여름 휴가")
     val name: String? = null,
 )
 

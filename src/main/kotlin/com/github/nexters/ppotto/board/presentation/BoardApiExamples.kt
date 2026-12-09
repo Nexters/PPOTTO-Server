@@ -174,7 +174,7 @@ private val BOARD_LIST_V2_RESPONSE =
                             ),
                             BoardSummaryV2Response(
                                 id = CREATED_BOARD_ID,
-                                name = "Board 1",
+                                name = "새 보드",
                                 kind = BoardKind.PERSONAL,
                                 role = BoardRole.OWNER,
                                 stickerCount = 0,
@@ -190,11 +190,18 @@ private val BOARD_LIST_V2_RESPONSE =
     )
 
 private val CREATE_BOARD_REQUEST = ApiExample(name = "이름 지정", value = CreateBoardRequest(name = "여름 휴가"))
+private val CREATE_DEFAULT_BOARD_REQUEST = ApiExample(name = "기본 이름", value = CreateBoardRequest())
 
 private val CREATED_BOARD_RESPONSE =
     ApiExample(
         name = "생성 완료",
         value = ApiResponse.success(BoardResponse(id = CREATED_BOARD_ID, name = "여름 휴가")),
+    )
+
+private val CREATED_DEFAULT_BOARD_RESPONSE =
+    ApiExample(
+        name = "기본 이름으로 생성 완료",
+        value = ApiResponse.success(BoardResponse(id = CREATED_BOARD_ID, name = "새 보드")),
     )
 
 private val RENAME_BOARD_REQUEST = ApiExample(name = "이름 변경", value = RenameBoardRequest(name = "뽀또의 보드"))
@@ -452,10 +459,10 @@ class BoardApiExamples : ApiExampleProvider {
             BoardListV2Api::list to OperationExamples(responses = mapOf("200" to listOf(BOARD_LIST_V2_RESPONSE))),
             BoardApi::create to
                 OperationExamples(
-                    request = listOf(CREATE_BOARD_REQUEST),
+                    request = listOf(CREATE_BOARD_REQUEST, CREATE_DEFAULT_BOARD_REQUEST),
                     responses =
                         mapOf(
-                            "200" to listOf(CREATED_BOARD_RESPONSE),
+                            "200" to listOf(CREATED_BOARD_RESPONSE, CREATED_DEFAULT_BOARD_RESPONSE),
                             "400" to
                                 listOf(
                                     ApiExamples.INVALID_INPUT_WITH_FIELD_ERRORS.copy(
