@@ -10,6 +10,7 @@ data class StickerItemResult(
     val id: StickerId,
     val title: String,
     val creatorName: String,
+    val isCreator: Boolean,
     val isNew: Boolean,
     val type: StickerType,
     val imageUrl: String?,

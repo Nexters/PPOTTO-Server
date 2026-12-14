@@ -902,6 +902,7 @@ Request example:
         "id": "01983f2b-1a2b-7c3d-8e4f-5a6b7c8d9e0f",
         "title": "동물 밈 짤줍",
         "creatorName": "김용희",
+        "isCreator": true,
         "isNew": false,
         "type": "IMAGE",
         "imageUrl": "https://storage.googleapis.com/ppotto-stickers/01983f2b-1a2b.png?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Expires=3600&X-Goog-Signature=8f3a...",
@@ -920,6 +921,7 @@ Request example:
         "id": "01983f2b-3c4d-7e5f-a6b7-8c9d0e1f2a3b",
         "title": "언제까지 일해요",
         "creatorName": "김용희",
+        "isCreator": true,
         "isNew": true,
         "type": "TEXT",
         "imageUrl": null,
@@ -938,6 +940,7 @@ Request example:
         "id": "01983f2b-5e6f-7a7b-c8d9-0e1f2a3b4c5d",
         "title": "방금 만든 스티커",
         "creatorName": "김용희",
+        "isCreator": true,
         "isNew": true,
         "type": "IMAGE",
         "imageUrl": "https://storage.googleapis.com/ppotto-stickers/01983f2b-5e6f.png?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Expires=3600&X-Goog-Signature=2a7c...",
@@ -1043,6 +1046,7 @@ Request example:
 - 방장과 참여자(`board_members`) 모두 조회하고 레이아웃을 저장할 수 있습니다. 둘 다 아닌 사용자에게는 보드가 없는 것과 같은 `404 BOARD-002`로 응답합니다. 이름 변경과 보드 삭제는 방장만 할 수 있습니다.
 - 보드, 스티커, 드로잉을 한 번에 반환합니다. `isNew`는 요청 사용자의 미열람 여부이며 빨간 점 표시 여부입니다. imageUrl은 만료가 있으므로 보드에 진입할 때마다 새로 조회합니다.
 - 각 스티커의 `creatorName`은 스티커를 생성한 사용자의 현재 이름입니다. 개인 보드와 공동 보드에 동일하게 포함됩니다.
+- `isCreator`는 요청 사용자가 스티커를 생성했는지 여부입니다. 스티커에 연결된 분석의 사용자 ID를 기준으로 계산합니다.
 - 스티커와 드로잉의 `layoutVersion`은 항목별 배치 버전이며 초기값은 0입니다.
 - 생성 직후라 아직 배치되지 않은 스티커는 `posX`/`posY`/`zIndex` 키 자체가 없습니다(서버가 null 필드를 직렬화하지 않음. 위 예시의 세 번째 스티커 참고). `scale`은 1, `rotation`은 0으로 채워져 있습니다. 클라이언트는 `posX` 키가 없으면 보드 상태를 보고 겹치지 않는 위치와 쌓임 순서를 계산해 `PATCH /boards/{boardId}/layout`로 채워야 합니다.
 
@@ -2373,6 +2377,7 @@ v1과 같고, 다음 오류가 추가된다.
         "id": "01983f2b-1a2b-7c3d-8e4f-5a6b7c8d9e0f",
         "title": "동물 밈 짤줍",
         "creatorName": "김용희",
+        "isCreator": false,
         "isNew": false,
         "type": "IMAGE",
         "imageUrl": "https://storage.googleapis.com/ppotto-stickers/01983f2b-1a2b.png?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Expires=3600&X-Goog-Signature=8f3a...",
@@ -2416,6 +2421,7 @@ v1과 같고, 다음 오류가 추가된다.
 #### Notes
 - 보드 이름, 스티커와 그림 배치, 공유 범위는 조회 시점의 최신 값입니다.
 - 공동 보드는 공유자가 아닌 참여자의 스티커도 포함합니다.
+- 요청 사용자 정보가 없으므로 `stickers[].isCreator`는 항상 `false`입니다.
 - `stickers[].isNew`는 항상 `false`입니다. 읽음 상태는 보드 참여자 개인의 상태이기 때문입니다.
 - 스티커 수는 `stickers` 배열 길이로 계산합니다. 스티커가 없으면 빈 배열로 200을 반환합니다.
 - 스티커 이미지 URL의 만료(1시간)는 그대로입니다. 공유 링크 자체에는 만료가 없습니다.

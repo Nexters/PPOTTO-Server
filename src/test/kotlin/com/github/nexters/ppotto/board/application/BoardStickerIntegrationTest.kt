@@ -157,6 +157,16 @@ class BoardStickerIntegrationTest(
                     val expected = mapOf(ownerSticker.id to "김용희", memberSticker.id to "이수민")
                     detail.stickers.associate { it.id to it.creatorName } shouldBe expected
                 }
+
+                Then("요청 사용자가 생성한 스티커만 생성자 여부를 반환한다") {
+                    detail.stickers.associate { it.id to it.isCreator } shouldBe
+                        mapOf(ownerSticker.id to false, memberSticker.id to true)
+                    boardQueryService
+                        .getDetail(board.id, owner.id)
+                        .stickers
+                        .associate { it.id to it.isCreator } shouldBe
+                        mapOf(ownerSticker.id to true, memberSticker.id to false)
+                }
             }
         }
 

@@ -83,6 +83,7 @@ class BoardStickerAdapter(
             id = id,
             title = title,
             creatorName = creatorName,
+            isCreator = isCreator,
             isNew = isNew,
             type = type.toBoardType(),
             imageUrl = imageUrl,
