@@ -35,6 +35,7 @@ interface BoardStickerCommandPort {
 
     fun updateLayouts(
         boardId: BoardId,
+        userId: UserId,
         layouts: List<BoardStickerLayoutCommand>,
     )
 

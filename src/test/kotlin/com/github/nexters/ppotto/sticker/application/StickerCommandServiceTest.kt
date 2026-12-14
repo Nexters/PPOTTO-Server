@@ -15,7 +15,9 @@ import com.github.nexters.ppotto.board.infrastructure.DrawingRepository
 import com.github.nexters.ppotto.board.support.addBoardMember
 import com.github.nexters.ppotto.board.support.newDrawing
 import com.github.nexters.ppotto.board.support.uuidV7
+import com.github.nexters.ppotto.global.error.CommonErrorCode
 import com.github.nexters.ppotto.global.error.ConflictException
+import com.github.nexters.ppotto.global.error.ForbiddenException
 import com.github.nexters.ppotto.global.error.InvalidInputException
 import com.github.nexters.ppotto.global.error.NotFoundException
 import com.github.nexters.ppotto.global.identifier.BoardId
@@ -161,6 +163,7 @@ class StickerCommandServiceTest(
                 service.rename(board.userId, sticker.id, "다른 화면에서 바꾼 제목")
                 service.updateLayouts(
                     board.id,
+                    board.userId,
                     listOf(StickerLayoutCommand(sticker.id, stickerLayout(posX = 11.0), expectedLayoutVersion = 0)),
                 )
 
@@ -176,6 +179,7 @@ class StickerCommandServiceTest(
                         shouldThrow<StickerLayoutConflictException> {
                             service.updateLayouts(
                                 board.id,
+                                board.userId,
                                 listOf(StickerLayoutCommand(sticker.id, stickerLayout(posX = 22.0), expectedLayoutVersion = 0)),
                             )
                         }
@@ -189,6 +193,7 @@ class StickerCommandServiceTest(
                 val second = stickerRepository.save(analysis.id, board.id, textStickerCreation())
                 service.updateLayouts(
                     board.id,
+                    board.userId,
                     listOf(StickerLayoutCommand(second.id, stickerLayout(posX = 30.0), expectedLayoutVersion = 0)),
                 )
 
@@ -197,6 +202,7 @@ class StickerCommandServiceTest(
                         shouldThrow<StickerLayoutConflictException> {
                             service.updateLayouts(
                                 board.id,
+                                board.userId,
                                 listOf(
                                     StickerLayoutCommand(sticker.id, stickerLayout(posX = 20.0), expectedLayoutVersion = 0),
                                     StickerLayoutCommand(second.id, stickerLayout(posX = 40.0), expectedLayoutVersion = 0),
@@ -247,6 +253,7 @@ class StickerCommandServiceTest(
             When("보드 배치를 변경하면") {
                 service.updateLayouts(
                     board.id,
+                    board.userId,
                     listOf(
                         StickerLayoutCommand(
                             id = sticker.id,
@@ -345,11 +352,11 @@ class StickerCommandServiceTest(
                 }
             }
 
-            When("공동 보드 참여자가 재생성을 요청하면") {
-                service.regenerate(member.id, sticker.id)
-
-                Then("새 이미지로 교체한다") {
-                    imageKeyOf(sticker.id) shouldNotBe "stickers/original.png"
+            When("다른 참여자가 재생성을 요청하면") {
+                Then("권한 오류로 거부하고 이미지를 유지한다") {
+                    val exception = shouldThrow<ForbiddenException> { service.regenerate(member.id, sticker.id) }
+                    exception.errorCode shouldBe CommonErrorCode.FORBIDDEN
+                    imageKeyOf(sticker.id) shouldBe "stickers/original.png"
                 }
             }
 

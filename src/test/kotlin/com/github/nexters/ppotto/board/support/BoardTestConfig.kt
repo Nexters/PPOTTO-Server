@@ -78,6 +78,7 @@ class FakeBoardStickerPort :
 
     override fun updateLayouts(
         boardId: BoardId,
+        userId: UserId,
         layouts: List<BoardStickerLayoutCommand>,
     ) {
         updatedLayouts += layouts

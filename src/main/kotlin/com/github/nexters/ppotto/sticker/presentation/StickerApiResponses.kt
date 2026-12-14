@@ -22,6 +22,20 @@ annotation class StickerNotFoundApiResponse
 @Target(AnnotationTarget.FUNCTION)
 @Retention(AnnotationRetention.RUNTIME)
 @ApiResponse(
+    responseCode = "403",
+    description = "스티커 생성자만 변경할 수 있음 (COMMON-005)",
+    content = [
+        Content(
+            mediaType = "application/json",
+            schema = Schema(implementation = ApiErrorResponse::class),
+        ),
+    ],
+)
+annotation class StickerCreatorForbiddenApiResponse
+
+@Target(AnnotationTarget.FUNCTION)
+@Retention(AnnotationRetention.RUNTIME)
+@ApiResponse(
     responseCode = "400",
     description = "요청 값이 올바르지 않음 (COMMON-001, STICKER-004)",
     content = [

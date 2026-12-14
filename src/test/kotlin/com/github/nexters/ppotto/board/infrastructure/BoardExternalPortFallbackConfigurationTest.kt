@@ -87,7 +87,7 @@ class BoardExternalPortFallbackConfigurationTest :
                 Then("연동 누락 오류를 던진다") {
                     val exception =
                         shouldThrow<IllegalStateException> {
-                            commandPort.updateLayouts(boardId, emptyList<BoardStickerLayoutCommand>())
+                            commandPort.updateLayouts(boardId, UserId(UUID.randomUUID()), emptyList<BoardStickerLayoutCommand>())
                         }
                     exception.message shouldBe "StickerCommandService 연동이 필요합니다."
                 }

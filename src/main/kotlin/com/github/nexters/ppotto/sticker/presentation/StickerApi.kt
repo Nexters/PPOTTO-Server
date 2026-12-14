@@ -162,6 +162,7 @@ interface StickerApi {
         description = "수정 완료",
     )
     @InvalidInputApiResponse
+    @StickerCreatorForbiddenApiResponse
     @StickerNotFoundApiResponse
     fun updateTitle(
         userId: UserId,
@@ -205,7 +206,7 @@ interface StickerApi {
     @Operation(
         operationId = "delete",
         summary = "스티커 묶음 삭제",
-        description = "스티커와 연결된 그림, 리캡(코멘트·사진 연결)을 함께 삭제함",
+        description = "스티커 생성자만 삭제할 수 있으며 연결된 그림, 리캡(코멘트·사진 연결)을 함께 삭제함",
         parameters = [
             Parameter(
                 name = "stickerId",
@@ -215,6 +216,7 @@ interface StickerApi {
         ],
     )
     @EmptySuccessApiResponse
+    @StickerCreatorForbiddenApiResponse
     @StickerNotFoundApiResponse
     fun delete(
         userId: UserId,
@@ -225,7 +227,7 @@ interface StickerApi {
     @Operation(
         operationId = "regenerate",
         summary = "스티커 이미지 재생성",
-        description = "고정된 사진 구성은 유지한 채 스티커 이미지(피사체)만 다시 생성함. 리캡 문구(title, summary)는 바뀌지 않음",
+        description = "스티커 생성자만 고정된 사진 구성으로 이미지(피사체)를 다시 생성할 수 있음. 리캡 문구(title, summary)는 바뀌지 않음",
         parameters = [
             Parameter(
                 name = "stickerId",
@@ -240,6 +242,7 @@ interface StickerApi {
         description = "재생성 완료",
     )
     @NotRegeneratableStickerApiResponse
+    @StickerCreatorForbiddenApiResponse
     @StickerNotFoundApiResponse
     @StickerRegenerationInProgressApiResponse
     @StickerBackgroundRemovalFailedApiResponse

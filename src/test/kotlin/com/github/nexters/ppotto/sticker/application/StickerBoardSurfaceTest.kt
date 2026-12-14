@@ -71,7 +71,7 @@ class StickerBoardSurfaceTest(
             When("같은 스티커 id가 두 번 들어간 배치를 저장하면") {
                 val exception =
                     shouldThrow<InvalidInputException> {
-                        service.updateLayouts(board.id, listOf(layoutOf(first.id), layoutOf(first.id)))
+                        service.updateLayouts(board.id, board.userId, listOf(layoutOf(first.id), layoutOf(first.id)))
                     }
 
                 Then("STICKER-008 오류로 거부한다") {
@@ -90,7 +90,7 @@ class StickerBoardSurfaceTest(
                     stickerRepository.save(otherAnalysis.id, otherBoard.id, textStickerCreation(title = "남의 스티커"))
                 val exception =
                     shouldThrow<InvalidInputException> {
-                        service.updateLayouts(board.id, listOf(layoutOf(first.id), layoutOf(otherSticker.id)))
+                        service.updateLayouts(board.id, board.userId, listOf(layoutOf(first.id), layoutOf(otherSticker.id)))
                     }
 
                 Then("STICKER-008 오류로 거부한다") {
@@ -110,7 +110,7 @@ class StickerBoardSurfaceTest(
                 stickerCommandRepository.softDelete(second.id, Instant.now())
                 val exception =
                     shouldThrow<InvalidInputException> {
-                        service.updateLayouts(board.id, listOf(layoutOf(first.id), layoutOf(second.id)))
+                        service.updateLayouts(board.id, board.userId, listOf(layoutOf(first.id), layoutOf(second.id)))
                     }
 
                 Then("STICKER-008 오류로 거부한다") {
@@ -128,7 +128,7 @@ class StickerBoardSurfaceTest(
                 val exception =
                     shouldThrow<StickerLayoutConflictException> {
                         transactionTemplate.executeWithoutResult {
-                            serviceReading(stale).updateLayouts(board.id, listOf(layoutOf(first.id), layoutOf(second.id)))
+                            serviceReading(stale).updateLayouts(board.id, board.userId, listOf(layoutOf(first.id), layoutOf(second.id)))
                         }
                     }
 

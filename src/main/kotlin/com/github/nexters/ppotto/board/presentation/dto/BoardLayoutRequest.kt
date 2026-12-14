@@ -46,7 +46,7 @@ data class StickerLayoutRequest(
 
     @field:Size(max = BoardStickerLayoutCommand.MAX_TITLE_LENGTH)
     @field:Pattern(regexp = NOT_BLANK_WHEN_PRESENT)
-    @field:Schema(description = "텍스트 모드에서 제목을 바꿨을 때만 보냄. 최대 15자", example = "고양이 모음집")
+    @field:Schema(description = "생성자가 제목을 바꿨을 때만 보냄. 최대 15자", example = "고양이 모음집")
     val title: String? = null,
 
     @field:Schema(description = "보드 좌표 X", example = "80")

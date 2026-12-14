@@ -47,6 +47,7 @@ class BoardExternalPortFallbackConfiguration {
 
             override fun updateLayouts(
                 boardId: BoardId,
+                userId: UserId,
                 layouts: List<BoardStickerLayoutCommand>,
             ) = error("StickerCommandService 연동이 필요합니다.")
 

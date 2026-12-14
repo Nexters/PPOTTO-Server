@@ -69,7 +69,7 @@
 | boards | GET | /boards/{boardId}/events | 공동 보드 변경 이벤트 구독 (SSE) | 200 | 401, 404 | Y |
 | boards | PATCH | /boards/{boardId} | 보드 이름 변경 | 200 | 400, 401, 404 | Y |
 | boards | DELETE | /boards/{boardId} | 보드 삭제 | 200 | 400, 401, 404, 409 | Y |
-| boards | PATCH | /boards/{boardId}/layout | 편집 결과 일괄 저장 (편집 모드 종료 시) | 200 | 400, 401, 404 | Y |
+| boards | PATCH | /boards/{boardId}/layout | 편집 결과 일괄 저장 (편집 모드 종료 시) | 200 | 400, 401, 403, 404 | Y |
 | boards | GET | /boards | 홈 보드 목록 — v2 (내 보드 + 참여 보드, 탭별 개수) | 200 | 401 | Y |
 | boards | GET | /boards/{boardId} | 보드 상세 조회 — v2 (선 + 텍스트) | 200 | 401, 404 | Y |
 | boards | PATCH | /boards/{boardId}/layout | 편집 결과 일괄 저장 — v2 (선 + 텍스트) | 200 | 400, 401, 404 | Y |
@@ -86,10 +86,10 @@
 | stickers | GET | /stickers/shared/{shareToken} | 공유된 리캡 조회 | 200 | 404 | N |
 | stickers | POST | /stickers/{stickerId}/share | 리캡 공유 시작 | 200 | 400, 401, 404 | Y |
 | stickers | DELETE | /stickers/{stickerId}/share | 리캡 공유 해제 | 200 | 401, 404 | Y |
-| stickers | PATCH | /stickers/{stickerId} | 스티커 제목 수정 | 200 | 400, 401, 404 | Y |
+| stickers | PATCH | /stickers/{stickerId} | 스티커 제목 수정 | 200 | 400, 401, 403, 404 | Y |
 | stickers | PATCH | /stickers/{stickerId}/comments | 리캡 코멘트 위치 일괄 수정 | 200 | 400, 401, 404 | Y |
-| stickers | DELETE | /stickers/{stickerId} | 스티커 묶음 삭제 | 200 | 401, 404 | Y |
-| stickers | POST | /stickers/{stickerId}/regenerate | 스티커 이미지 재생성 | 200 | 400, 401, 404, 409, 502 | Y |
+| stickers | DELETE | /stickers/{stickerId} | 스티커 묶음 삭제 | 200 | 401, 403, 404 | Y |
+| stickers | POST | /stickers/{stickerId}/regenerate | 스티커 이미지 재생성 | 200 | 400, 401, 403, 404, 409, 502 | Y |
 | stickers | POST | /stickers/{stickerId}/view | 리캡 열람 처리 (빨간 점 제거) | 200 | 401, 404 | Y |
 | analysis | POST | /analysis | 분석 생성 + 업로드 URL 일괄 발급 | 200 | 400, 401, 404, 409 | Y |
 | analysis | GET | /analysis/active | 진행 중 분석 조회 (앱 재진입 복구) | 200 | 401 | Y |
@@ -1379,7 +1379,8 @@ Request example (드로잉 모드 종료 (생성 2건, 삭제 1건)):
 | 400 | BOARD-001 | 편집할 수 없는 항목이 포함되어 있습니다. | 소유하지 않은 항목 포함 |
 | 400 | STICKER-008 | 편집할 수 없는 스티커가 포함되어 있습니다. | 저장 대상 스티커 중 이미 삭제되었거나 이 보드에 속하지 않는 스티커가 있음 |
 | 401 | COMMON-004 | 인증이 필요합니다. | 인증 필요 (Authorization 헤더 누락 또는 accessToken 만료) |
-| 404 | BOARD-002 | 보드를 찾을 수 없습니다. | 보드 없음 또는 소유자 불일치 |
+| 403 | COMMON-005 | 접근 권한이 없습니다. | 다른 참여자가 생성한 스티커의 `title`을 변경하려는 경우 |
+| 404 | BOARD-002 | 보드를 찾을 수 없습니다. | 보드 없음 또는 보드에 참여하지 않음 |
 
 400 BOARD-001 example:
 ```json
@@ -1425,6 +1426,7 @@ Request example (드로잉 모드 종료 (생성 2건, 삭제 1건)):
 
 #### Notes
 - 편집 모드를 끌 때 해당 모드에서 바뀐 것만 보냅니다. 모든 필드는 선택입니다.  | 편집 모드 | 보내는 필드 | |---|---| | 스티커 이동 | `stickers` (배치) | | 텍스트 | `stickers` (제목 + 뱃지 배치) | | 드로잉 | `drawings.created` / `drawings.deletedIds` |  드로잉 id는 클라이언트가 uuidv7로 생성해 보내고 서버는 upsert합니다. 타임아웃 후 재시도해도 중복 저장되지 않습니다 (멱등). 본인 소유가 아닌 id가 섞여 있으면 `BOARD-001`로 전체 거부됩니다 (부분 저장 없음).
+- 공동 보드 참여자는 다른 참여자의 스티커 배치를 저장할 수 있습니다. `stickers[].title`이 있으면 해당 스티커 생성자만 저장할 수 있습니다.
 
 ### GET /boards (X-API-Version: 2)
 
@@ -2819,7 +2821,8 @@ Request example:
 | --- | --- | --- | --- |
 | 400 | COMMON-001 | 잘못된 입력입니다. | 빈 제목 또는 15자 초과 |
 | 401 | COMMON-004 | 인증이 필요합니다. | 인증 필요 (Authorization 헤더 누락 또는 accessToken 만료) |
-| 404 | STICKER-001 | 스티커를 찾을 수 없습니다. | 스티커 없음 또는 소유자 불일치 |
+| 403 | COMMON-005 | 접근 권한이 없습니다. | 다른 참여자가 생성한 스티커의 제목 변경 |
+| 404 | STICKER-001 | 스티커를 찾을 수 없습니다. | 스티커 없음 또는 보드에 접근할 수 없음 |
 
 400 COMMON-001 example:
 ```json
@@ -3011,7 +3014,8 @@ Request example:
 | Status | Error Code | Message | 발생 조건 |
 | --- | --- | --- | --- |
 | 401 | COMMON-004 | 인증이 필요합니다. | 인증 필요 (Authorization 헤더 누락 또는 accessToken 만료) |
-| 404 | STICKER-001 | 스티커를 찾을 수 없습니다. | 스티커 없음 또는 소유자 불일치 |
+| 403 | COMMON-005 | 접근 권한이 없습니다. | 다른 참여자가 생성한 스티커의 삭제 |
+| 404 | STICKER-001 | 스티커를 찾을 수 없습니다. | 스티커 없음 또는 보드에 접근할 수 없음 |
 
 401 COMMON-004 example:
 ```json
@@ -3146,7 +3150,8 @@ Request example:
 | 400 | STICKER-005 | 이미지형 스티커만 재생성할 수 있습니다. | 텍스트형 스티커에 재생성을 요청함 |
 | 400 | STICKER-006 | 재생성할 사진 구성이 없습니다. | 재생성에 쓸 수 있는 사진 구성이 하나도 없음 |
 | 401 | COMMON-004 | 인증이 필요합니다. | 인증 필요 (Authorization 헤더 누락 또는 accessToken 만료) |
-| 404 | STICKER-001 | 스티커를 찾을 수 없습니다. | 스티커 없음 또는 소유자 불일치 |
+| 403 | COMMON-005 | 접근 권한이 없습니다. | 다른 참여자가 생성한 스티커의 재생성 |
+| 404 | STICKER-001 | 스티커를 찾을 수 없습니다. | 스티커 없음 또는 보드에 접근할 수 없음 |
 | 409 | STICKER-002 | 이미 재생성이 진행 중입니다. | 같은 스티커에 대한 재생성이 이미 진행 중 |
 | 502 | ANALYSIS-011 | 스티커 배경 제거에 실패했습니다. | 원본 사진 읽기 또는 배경 제거·크롭 실패 |
 

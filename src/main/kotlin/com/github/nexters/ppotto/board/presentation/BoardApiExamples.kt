@@ -27,6 +27,7 @@ import com.github.nexters.ppotto.board.presentation.dto.RenameBoardRequest
 import com.github.nexters.ppotto.board.presentation.dto.StickerLayoutRequest
 import com.github.nexters.ppotto.board.presentation.dto.StickerLayoutV2Request
 import com.github.nexters.ppotto.board.presentation.dto.withLegacyZIndex
+import com.github.nexters.ppotto.global.error.CommonErrorCode
 import com.github.nexters.ppotto.global.identifier.BoardId
 import com.github.nexters.ppotto.global.identifier.DrawingId
 import com.github.nexters.ppotto.global.identifier.StickerId
@@ -516,6 +517,7 @@ class BoardApiExamples : ApiExampleProvider {
                                     INVALID_LAYOUT,
                                     UNEDITABLE_STICKER,
                                 ),
+                            "403" to listOf(ApiExamples.errorExample(CommonErrorCode.FORBIDDEN, "다른 참여자의 스티커 제목 변경")),
                             "404" to listOf(BOARD_NOT_FOUND),
                         ),
                 ),
