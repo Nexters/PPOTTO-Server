@@ -35,6 +35,7 @@ interface BoardStickerCommandPort {
 
     fun updateLayouts(
         boardId: BoardId,
+        userId: UserId,
         layouts: List<BoardStickerLayoutCommand>,
     )
 
@@ -50,6 +51,7 @@ data class BoardStickerItem(
     val id: StickerId,
     val title: String,
     val creatorName: String,
+    val isCreator: Boolean,
     val isNew: Boolean,
     val type: BoardStickerType,
     val imageUrl: String?,

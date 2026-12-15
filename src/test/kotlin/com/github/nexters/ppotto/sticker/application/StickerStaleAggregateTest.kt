@@ -1,5 +1,6 @@
 package com.github.nexters.ppotto.sticker.application
 
+import com.github.nexters.ppotto.analysis.application.AnalysisQueryService
 import com.github.nexters.ppotto.analysis.infrastructure.persistence.AnalysisRepository
 import com.github.nexters.ppotto.board.application.BoardAccessService
 import com.github.nexters.ppotto.board.application.BoardStickerEventService
@@ -31,6 +32,7 @@ class StickerStaleAggregateTest(
     stickerRecapRepository: StickerRecapRepository,
     stickerViewRepository: StickerViewRepository,
     boardAccessService: BoardAccessService,
+    analysisQueryService: AnalysisQueryService,
     analysisRepository: AnalysisRepository,
     boardRepository: BoardRepository,
     userRepository: UserRepository,
@@ -54,7 +56,7 @@ class StickerStaleAggregateTest(
                     stickerCommandRepository,
                     stickerRecapRepository,
                     stickerViewRepository,
-                    StickerAccessService(staleRepository, boardAccessService),
+                    StickerAccessService(staleRepository, boardAccessService, analysisQueryService),
                     listOf(StickerDrawingCommandPort { _, _ -> }),
                     emptyList(),
                     transactionTemplate,

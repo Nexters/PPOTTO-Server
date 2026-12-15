@@ -70,6 +70,7 @@ fun boardStickerItem(id: StickerId = StickerId(UUID.randomUUID())): BoardSticker
         id = id,
         title = "스티커",
         creatorName = "김용희",
+        isCreator = true,
         isNew = true,
         type = BoardStickerType.TEXT,
         imageUrl = null,

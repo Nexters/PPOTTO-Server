@@ -62,10 +62,11 @@ class BoardStickerAdapter(
 
     override fun updateLayouts(
         boardId: BoardId,
+        userId: UserId,
         layouts: List<BoardStickerLayoutCommand>,
     ) {
         try {
-            stickerCommandService.updateLayouts(boardId, layouts.map { it.toStickerCommand() })
+            stickerCommandService.updateLayouts(boardId, userId, layouts.map { it.toStickerCommand() })
         } catch (exception: StickerLayoutConflictException) {
             throw BoardLayoutConflictException(stickerIds = exception.stickerIds, cause = exception)
         }
@@ -83,6 +84,7 @@ class BoardStickerAdapter(
             id = id,
             title = title,
             creatorName = creatorName,
+            isCreator = isCreator,
             isNew = isNew,
             type = type.toBoardType(),
             imageUrl = imageUrl,

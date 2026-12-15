@@ -182,6 +182,7 @@ class StickerQueryService(
                 id = sticker.id,
                 title = sticker.title,
                 creatorName = checkNotNull(creatorNames[creatorId]) { "스티커 작성자 이름이 누락되었습니다: $creatorId" },
+                isCreator = userId != null && userId == creatorId,
                 isNew = userId != null && sticker.id !in viewedStickerIds,
                 type = sticker.type,
                 imageUrl = sticker.imageKey?.let { imageUrls[it] ?: error("스티커 이미지 읽기 URL이 누락되었습니다.") },

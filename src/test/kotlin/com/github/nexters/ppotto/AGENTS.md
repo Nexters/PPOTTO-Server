@@ -83,7 +83,7 @@ Kotest BehaviorSpec (Given-When-Then) on JUnit Platform, with Testcontainers for
 | `board/application/BoardEventSubscriptionServiceTest.kt` | Owner/member subscription access, stranger concealment, committed layout delivery, and rollback non-delivery integration tests |
 | `board/presentation/BoardEventControllerTest.kt` | Authenticated SSE stream opening with an initial heartbeat, hidden-board rejection, and unauthenticated rejection integration tests |
 | `board/application/BoardLayoutConcurrencyTest.kt` | Layout/delete serialization regression test preventing drawing reinsertion after board deletion |
-| `board/application/BoardStickerIntegrationTest.kt` | Production analysis/sticker port wiring, active-analysis deletion guard, detail/layout mapping, and cascade integration tests |
+| `board/application/BoardStickerIntegrationTest.kt` | Production analysis/sticker port wiring, active-analysis deletion guard, detail/layout mapping including viewer-relative sticker creator state, v1 title ownership, and cascade integration tests |
 | `board/application/BoardAnalysisContractTest.kt` | Real `BoardAnalysisActivityAdapter` injection, per-status deletion guard, `uk_analysis_active` uniqueness/key-column/status alignment, and last-board/ownership precedence integration tests |
 | `board/application/BoardAnalysisDeletionConcurrencyTest.kt` | Both delete/analysis-create interleavings: create after delete yields `BOARD-002`, delete after create yields `BOARD-005`. The blocking sticker port resets its latches in `beforeTest` so every leaf gets fresh ones |
 | `board/infrastructure/BoardRepositoryTest.kt` | Board persistence and active lookup integration tests |

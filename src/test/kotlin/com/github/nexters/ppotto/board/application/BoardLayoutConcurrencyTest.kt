@@ -205,6 +205,7 @@ class CoordinatedBoardStickerPort(
 
     override fun updateLayouts(
         boardId: BoardId,
+        userId: UserId,
         layouts: List<BoardStickerLayoutCommand>,
     ) = Unit
 

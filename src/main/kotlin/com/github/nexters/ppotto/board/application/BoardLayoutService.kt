@@ -40,7 +40,7 @@ class BoardLayoutService(
         validateStickerOwnership(boardId, command, deletedStickerIds)
 
         val drawingConflicts = drawingConflicts(command)
-        updateStickers(boardId, command, deletedStickerIds, drawingConflicts)
+        updateStickers(boardId, userId, command, deletedStickerIds, drawingConflicts)
         if (deletedStickerIds.isNotEmpty() || drawingConflicts.isNotEmpty()) {
             throw BoardLayoutConflictException(stickerIds = deletedStickerIds, drawingIds = drawingConflicts)
         }
@@ -62,6 +62,7 @@ class BoardLayoutService(
 
     private fun updateStickers(
         boardId: BoardId,
+        userId: UserId,
         command: BoardLayoutUpdateCommand,
         deletedStickerIds: Set<StickerId>,
         drawingConflicts: Set<DrawingId>,
@@ -69,6 +70,7 @@ class BoardLayoutService(
         try {
             stickerCommandPort.updateLayouts(
                 boardId,
+                userId,
                 command.stickers
                     .filterNot { it.id in deletedStickerIds },
             )

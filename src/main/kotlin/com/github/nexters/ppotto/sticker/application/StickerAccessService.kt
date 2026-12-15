@@ -1,6 +1,8 @@
 package com.github.nexters.ppotto.sticker.application
 
+import com.github.nexters.ppotto.analysis.application.AnalysisQueryService
 import com.github.nexters.ppotto.board.application.BoardAccessService
+import com.github.nexters.ppotto.global.error.ForbiddenException
 import com.github.nexters.ppotto.global.error.NotFoundException
 import com.github.nexters.ppotto.global.identifier.StickerId
 import com.github.nexters.ppotto.global.identifier.UserId
@@ -13,6 +15,7 @@ import org.springframework.stereotype.Service
 class StickerAccessService(
     private val stickerRepository: StickerRepository,
     private val boardAccessService: BoardAccessService,
+    private val analysisQueryService: AnalysisQueryService,
 ) {
     fun getAccessible(
         userId: UserId,
@@ -23,6 +26,27 @@ class StickerAccessService(
         userId: UserId,
         stickerId: StickerId,
     ): Sticker = getAccessible(userId, stickerId, lockBoard = true)
+
+    fun getCreatedBy(
+        userId: UserId,
+        stickerId: StickerId,
+    ): Sticker = getAccessible(userId, stickerId).also { requireCreatedBy(userId, listOf(it)) }
+
+    fun getCreatedByForUpdate(
+        userId: UserId,
+        stickerId: StickerId,
+    ): Sticker = getAccessibleForUpdate(userId, stickerId).also { requireCreatedBy(userId, listOf(it)) }
+
+    fun requireCreatedBy(
+        userId: UserId,
+        stickers: Collection<Sticker>,
+    ) {
+        if (stickers.isEmpty()) return
+        val analysisIds = stickers.mapTo(mutableSetOf()) { it.analysisId }
+        val creatorIds = analysisQueryService.findCreatorIds(analysisIds)
+        check(creatorIds.keys.containsAll(analysisIds)) { "스티커 분석의 생성자 정보가 누락되었습니다." }
+        if (stickers.any { creatorIds[it.analysisId] != userId }) throw ForbiddenException()
+    }
 
     private fun getAccessible(
         userId: UserId,

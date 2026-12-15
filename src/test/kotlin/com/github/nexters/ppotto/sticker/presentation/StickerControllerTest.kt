@@ -11,6 +11,7 @@ import com.github.nexters.ppotto.sticker.domain.RecapCommentCreation
 import com.github.nexters.ppotto.sticker.infrastructure.StickerRecapRepository
 import com.github.nexters.ppotto.sticker.infrastructure.StickerRepository
 import com.github.nexters.ppotto.sticker.support.imageStickerCreation
+import com.github.nexters.ppotto.sticker.support.textStickerCreation
 import com.github.nexters.ppotto.support.IntegrationTest
 import com.github.nexters.ppotto.support.saveTestUser
 import com.github.nexters.ppotto.user.infrastructure.UserRepository
@@ -84,7 +85,7 @@ class StickerControllerTest(
             val bubbleComment = comments.first { it.content == "말풍선" }
             val chipComment = comments.first { it.content == "키워드" }
 
-            When("공동 보드 참여자가 스티커와 리캡의 조회·편집·공유·삭제를 요청하면") {
+            When("공동 보드 참여자가 다른 사람의 스티커를 조회하고 변경을 요청하면") {
                 val recapResult = mockMvc.perform(get("/stickers/${sticker.id}").authenticatedAs(member.id.value))
                 val renameResult =
                     mockMvc.perform(
@@ -110,16 +111,42 @@ class StickerControllerTest(
                     )
                 val unshareResult =
                     mockMvc.perform(delete("/stickers/${sticker.id}/share").authenticatedAs(member.id.value))
+                val regenerateResult =
+                    mockMvc.perform(post("/stickers/${sticker.id}/regenerate").authenticatedAs(member.id.value))
                 val deleteResult = mockMvc.perform(delete("/stickers/${sticker.id}").authenticatedAs(member.id.value))
 
-                Then("조회·수정·열람·공유·삭제를 모두 허용한다") {
+                Then("조회·열람·코멘트 편집·공유는 허용하고 제목 변경·재생성·삭제는 거부한다") {
                     recapResult.andExpect(status().isOk)
-                    renameResult.andExpect(status().isOk)
                     viewResult.andExpect(status().isOk)
                     commentResult.andExpect(status().isOk)
                     shareResult.andExpect(status().isOk)
                     unshareResult.andExpect(status().isOk)
+                    listOf(renameResult, regenerateResult, deleteResult).forEach { result ->
+                        result
+                            .andExpect(status().isForbidden)
+                            .andExpect(jsonPath("$.error.code").value("COMMON-005"))
+                    }
+                    stickerRepository.findById(sticker.id)?.title shouldBe sticker.title
+                    stickerRepository.findById(sticker.id)?.imageKey shouldBe "stickers/controller.png"
+                }
+            }
+
+            When("공동 보드 참여자가 직접 만든 스티커의 제목을 바꾸고 삭제하면") {
+                val memberAnalysis = analysisRepository.save(member.id, board.id)
+                val ownSticker = stickerRepository.save(memberAnalysis.id, board.id, textStickerCreation())
+                val renameResult =
+                    mockMvc.perform(
+                        patch("/stickers/${ownSticker.id}")
+                            .authenticatedAs(member.id.value)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""{"title":"내 스티커"}"""),
+                    )
+                val deleteResult = mockMvc.perform(delete("/stickers/${ownSticker.id}").authenticatedAs(member.id.value))
+
+                Then("두 요청을 허용한다") {
+                    renameResult.andExpect(status().isOk)
                     deleteResult.andExpect(status().isOk)
+                    stickerRepository.findById(ownSticker.id).shouldBeNull()
                 }
             }
 

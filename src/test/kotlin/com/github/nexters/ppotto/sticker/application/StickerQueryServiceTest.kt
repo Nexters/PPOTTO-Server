@@ -88,6 +88,15 @@ class StickerQueryServiceTest(
                     result.imageUrl.shouldContain("X-Goog-Expires=3600")
                     result.isNew shouldBe true
                     result.creatorName shouldBe "테스트사용자"
+                    result.isCreator shouldBe true
+                }
+            }
+
+            When("사용자 정보 없이 보드 스티커를 조회하면") {
+                val result = service.getByBoardId(board.id, null).single()
+
+                Then("생성자 여부를 false로 반환한다") {
+                    result.isCreator shouldBe false
                 }
             }
 

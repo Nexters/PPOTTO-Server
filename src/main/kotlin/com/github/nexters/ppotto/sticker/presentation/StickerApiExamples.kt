@@ -1,5 +1,6 @@
 package com.github.nexters.ppotto.sticker.presentation
 
+import com.github.nexters.ppotto.global.error.CommonErrorCode
 import com.github.nexters.ppotto.global.identifier.PhotoId
 import com.github.nexters.ppotto.global.identifier.StickerId
 import com.github.nexters.ppotto.global.openapi.ApiExample
@@ -26,6 +27,9 @@ import java.util.UUID
 import kotlin.reflect.KFunction
 
 private val STICKER_ID = UUID.fromString("01983f2b-1a2b-7c3d-8e4f-5a6b7c8d9e0f")
+
+private val CREATOR_FORBIDDEN_RESPONSE =
+    listOf(ApiExamples.errorExample(CommonErrorCode.FORBIDDEN, "다른 참여자가 만든 스티커"))
 
 private fun floatingComment(
     id: String,
@@ -271,6 +275,7 @@ class StickerApiExamples : ApiExampleProvider {
                         mapOf(
                             "200" to listOf(UPDATE_STICKER_TITLE_RESPONSE),
                             "400" to ApiExamples.INVALID_INPUT_RESPONSE,
+                            "403" to CREATOR_FORBIDDEN_RESPONSE,
                             "404" to STICKER_NOT_FOUND_RESPONSE,
                         ),
                 ),
@@ -290,6 +295,7 @@ class StickerApiExamples : ApiExampleProvider {
                         mapOf(
                             "200" to listOf(RECAP_DETAIL_RESPONSE),
                             "400" to NOT_REGENERATABLE_STICKER_RESPONSE,
+                            "403" to CREATOR_FORBIDDEN_RESPONSE,
                             "404" to STICKER_NOT_FOUND_RESPONSE,
                             "409" to STICKER_REGENERATION_IN_PROGRESS_RESPONSE,
                             "502" to STICKER_BACKGROUND_REMOVAL_FAILED_RESPONSE,
@@ -300,6 +306,7 @@ class StickerApiExamples : ApiExampleProvider {
                     responses =
                         mapOf(
                             "200" to ApiExamples.EMPTY_SUCCESS,
+                            "403" to CREATOR_FORBIDDEN_RESPONSE,
                             "404" to STICKER_NOT_FOUND_RESPONSE,
                         ),
                 ),

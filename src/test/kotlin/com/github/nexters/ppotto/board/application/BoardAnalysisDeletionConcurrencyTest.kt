@@ -166,6 +166,7 @@ class BlockingBoardStickerCommandPort : BoardStickerCommandPort {
 
     override fun updateLayouts(
         boardId: BoardId,
+        userId: UserId,
         layouts: List<BoardStickerLayoutCommand>,
     ) = Unit
 

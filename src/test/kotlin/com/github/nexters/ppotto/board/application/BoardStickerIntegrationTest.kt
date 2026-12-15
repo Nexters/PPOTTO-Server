@@ -19,7 +19,9 @@ import com.github.nexters.ppotto.board.infrastructure.DrawingRepository
 import com.github.nexters.ppotto.board.support.awaitBlockedLock
 import com.github.nexters.ppotto.board.support.changeAnalysisStatus
 import com.github.nexters.ppotto.board.support.newDrawing
+import com.github.nexters.ppotto.global.error.CommonErrorCode
 import com.github.nexters.ppotto.global.error.ConflictException
+import com.github.nexters.ppotto.global.error.ForbiddenException
 import com.github.nexters.ppotto.global.error.InvalidInputException
 import com.github.nexters.ppotto.global.identifier.StickerId
 import com.github.nexters.ppotto.sticker.application.StickerCommandService
@@ -157,6 +159,61 @@ class BoardStickerIntegrationTest(
                     val expected = mapOf(ownerSticker.id to "김용희", memberSticker.id to "이수민")
                     detail.stickers.associate { it.id to it.creatorName } shouldBe expected
                 }
+
+                Then("요청 사용자가 생성한 스티커만 생성자 여부를 반환한다") {
+                    detail.stickers.associate { it.id to it.isCreator } shouldBe
+                        mapOf(ownerSticker.id to false, memberSticker.id to true)
+                    boardQueryService
+                        .getDetail(board.id, owner.id)
+                        .stickers
+                        .associate { it.id to it.isCreator } shouldBe
+                        mapOf(ownerSticker.id to true, memberSticker.id to false)
+                }
+            }
+        }
+
+        Given("다른 참여자가 만든 스티커의 배치를 편집하는 공동 보드에서") {
+            val owner = userRepository.saveTestUser()
+            val member = userRepository.saveTestUser()
+            val board = boardRepository.save(owner.id)
+            boardMembershipRepository.saveIfAbsent(board.id, member.id)
+            val analysis = analysisRepository.save(owner.id, board.id)
+            val sticker = stickerRepository.save(analysis.id, board.id, textStickerCreation())
+
+            When("멤버가 배치 버전을 포함해 스티커 위치만 저장하면") {
+                boardLayoutService.update(
+                    board.id,
+                    member.id,
+                    BoardLayoutUpdateCommand(
+                        stickers = listOf(updatedLayout(sticker.id).copy(title = null, expectedLayoutVersion = 0)),
+                        createdDrawings = emptyList(),
+                        deletedDrawingIds = emptyList(),
+                    ),
+                )
+
+                Then("위치를 저장하고 제목은 유지한다") {
+                    stickerRepository.findById(sticker.id)?.posX shouldBe 11.0
+                    stickerRepository.findById(sticker.id)?.title shouldBe sticker.title
+                }
+            }
+
+            When("멤버가 v1 배치 요청으로 제목까지 변경하면") {
+                Then("권한 오류로 요청 전체를 거부한다") {
+                    val exception =
+                        shouldThrow<ForbiddenException> {
+                            boardLayoutService.update(
+                                board.id,
+                                member.id,
+                                BoardLayoutUpdateCommand(
+                                    stickers = listOf(updatedLayout(sticker.id)),
+                                    createdDrawings = emptyList(),
+                                    deletedDrawingIds = emptyList(),
+                                ),
+                            )
+                        }
+                    exception.errorCode shouldBe CommonErrorCode.FORBIDDEN
+                    stickerRepository.findById(sticker.id)?.title shouldBe sticker.title
+                }
             }
         }
 
@@ -286,7 +343,7 @@ class BoardStickerIntegrationTest(
                 Then("STICKER-008로 거부하고 제목을 바꾸지 않는다") {
                     val exception =
                         shouldThrow<InvalidInputException> {
-                            stickerCommandPort.updateLayouts(board.id, listOf(updatedLayout(otherSticker.id)))
+                            stickerCommandPort.updateLayouts(board.id, user.id, listOf(updatedLayout(otherSticker.id)))
                         }
                     exception.errorCode.code shouldBe "STICKER-008"
                     stickerRepository

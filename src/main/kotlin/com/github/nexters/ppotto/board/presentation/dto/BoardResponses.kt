@@ -67,6 +67,10 @@ data class BoardStickerResponse(
     @field:Schema(description = "스티커를 생성한 참여자의 이름", example = "김용희")
     val creatorName: String,
 
+    @get:Schema(description = "요청 사용자가 스티커를 생성했는지 여부", example = "true")
+    @get:JsonProperty("isCreator")
+    val isCreator: Boolean,
+
     @get:Schema(description = "미열람 여부. 뱃지에 빨간 점 표시", example = "false")
     @get:JsonProperty("isNew")
     val isNew: Boolean,
@@ -117,6 +121,7 @@ data class BoardStickerResponse(
                 id = sticker.id,
                 title = sticker.title,
                 creatorName = sticker.creatorName,
+                isCreator = sticker.isCreator,
                 isNew = sticker.isNew,
                 type = sticker.type,
                 imageUrl = sticker.imageUrl,

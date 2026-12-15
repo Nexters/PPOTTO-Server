@@ -23,7 +23,7 @@ interface BoardLayoutApi {
     @Operation(
         operationId = "update",
         summary = "보드 편집 결과 저장",
-        description = "스티커 배치와 그림 생성·삭제를 하나의 트랜잭션으로 반영함. 편집 모드에서 바뀐 필드만 보냄",
+        description = "스티커 배치와 그림 생성·삭제를 하나의 트랜잭션으로 반영함. 편집 모드에서 바뀐 필드만 보냄. 스티커 제목 변경은 생성자만 가능함",
         parameters = [
             Parameter(
                 name = "boardId",
@@ -46,6 +46,16 @@ interface BoardLayoutApi {
     @OpenApiResponse(
         responseCode = "400",
         description = "요청 값이 올바르지 않음 (COMMON-001, BOARD-001, STICKER-008)",
+        content = [
+            Content(
+                mediaType = "application/json",
+                schema = Schema(implementation = ApiErrorResponse::class),
+            ),
+        ],
+    )
+    @OpenApiResponse(
+        responseCode = "403",
+        description = "다른 참여자가 만든 스티커의 제목 변경 (COMMON-005)",
         content = [
             Content(
                 mediaType = "application/json",

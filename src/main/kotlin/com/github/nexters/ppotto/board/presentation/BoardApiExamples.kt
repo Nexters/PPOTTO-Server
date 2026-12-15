@@ -27,6 +27,7 @@ import com.github.nexters.ppotto.board.presentation.dto.RenameBoardRequest
 import com.github.nexters.ppotto.board.presentation.dto.StickerLayoutRequest
 import com.github.nexters.ppotto.board.presentation.dto.StickerLayoutV2Request
 import com.github.nexters.ppotto.board.presentation.dto.withLegacyZIndex
+import com.github.nexters.ppotto.global.error.CommonErrorCode
 import com.github.nexters.ppotto.global.identifier.BoardId
 import com.github.nexters.ppotto.global.identifier.DrawingId
 import com.github.nexters.ppotto.global.identifier.StickerId
@@ -218,6 +219,7 @@ private val DETAIL_STICKERS =
             id = STICKER_ID,
             title = "동물 밈 짤줍",
             creatorName = "김용희",
+            isCreator = true,
             isNew = false,
             type = BoardStickerType.IMAGE,
             imageUrl =
@@ -238,6 +240,7 @@ private val DETAIL_STICKERS =
             id = StickerId(UUID.fromString("01983f2b-3c4d-7e5f-a6b7-8c9d0e1f2a3b")),
             title = "언제까지 일해요",
             creatorName = "김용희",
+            isCreator = true,
             isNew = true,
             type = BoardStickerType.TEXT,
             imageUrl = null,
@@ -514,6 +517,7 @@ class BoardApiExamples : ApiExampleProvider {
                                     INVALID_LAYOUT,
                                     UNEDITABLE_STICKER,
                                 ),
+                            "403" to listOf(ApiExamples.errorExample(CommonErrorCode.FORBIDDEN, "다른 참여자의 스티커 제목 변경")),
                             "404" to listOf(BOARD_NOT_FOUND),
                         ),
                 ),
